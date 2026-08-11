@@ -1,0 +1,22 @@
+FROM golang:alpine AS builder
+
+WORKDIR /app
+
+# Copy the Go modules manifests
+COPY go.mod go.sum ./
+
+# Download dependencies (if any)
+RUN go mod download
+
+# Copy the source code
+COPY cmd/ai-service ./cmd/ai-service
+
+# Build
+RUN go build -o /ai-service ./cmd/ai-service
+
+FROM alpine:latest
+WORKDIR /
+COPY --from=builder /ai-service /ai-service
+
+EXPOSE 7001
+ENTRYPOINT ["/ai-service"]

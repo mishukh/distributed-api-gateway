@@ -1,0 +1,23 @@
+FROM golang:alpine AS builder
+
+WORKDIR /app
+
+# Copy the Go modules manifests
+COPY go.mod go.sum ./
+
+# Download dependencies
+RUN go mod download
+
+# Copy the source code
+COPY cmd/gateway ./cmd/gateway
+COPY internal ./internal
+
+# Build
+RUN go build -o /gateway ./cmd/gateway
+
+FROM alpine:latest
+WORKDIR /
+COPY --from=builder /gateway /gateway
+
+EXPOSE 9001
+ENTRYPOINT ["/gateway"]

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Gateway Control Plane</title>
+    <!-- Use JetBrains Mono from Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar glass">
+            <div class="logo">
+                <span class="logo-icon">⬡</span>
+                <h1>Gateway</h1>
+            </div>
+            <nav>
+                <a href="#" class="nav-item active">Tenants</a>
+                <a href="http://localhost:3000" target="_blank" class="nav-item external">Grafana Metrics ↗</a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="content">
+            <header class="topbar">
+                <h2>Tenant Management</h2>
+                <button id="btn-new-tenant" class="btn primary">Deploy New Tenant</button>
+            </header>
+
+            <div class="data-container glass">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Organization ID</th>
+                            <th>Tier</th>
+                            <th>API Key</th>
+                            <th>Budget Limit</th>
+                            <th>Weight</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tenant-list">
+                        <!-- Populated by JS -->
+                    </tbody>
+                </table>
+                <div id="loading" class="loading">Loading...</div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal -->
+    <div id="modal" class="modal-backdrop hidden">
+        <div class="modal-content glass">
+            <h3>Provision Tenant</h3>
+            <form id="tenant-form">
+                <div class="input-group">
+                    <label for="orgId">Organization ID</label>
+                    <input type="text" id="orgId" required placeholder="e.g. acme-corp">
+                </div>
+                <div class="input-group">
+                    <label for="apiKey">API Key</label>
+                    <input type="text" id="apiKey" required placeholder="e.g. sk-acme-123">
+                </div>
+                <div class="input-row">
+                    <div class="input-group">
+                        <label for="tier">Tier</label>
+                        <select id="tier">
+                            <option value="free">Free</option>
+                            <option value="pro">Pro</option>
+                            <option value="enterprise">Enterprise</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label for="budget">Budget ($)</label>
+                        <input type="number" step="0.01" id="budget" value="5.00" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="weight">Weight</label>
+                        <input type="number" id="weight" value="10" required>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" id="btn-cancel" class="btn secondary">Cancel</button>
+                    <button type="submit" class="btn primary">Provision</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

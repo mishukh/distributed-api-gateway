@@ -1,0 +1,111 @@
+version: '3.8'
+
+services:
+  ai-service-1:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    ports:
+      - "7001:7001"
+    environment:
+      - PORT=7001
+    networks:
+      - gateway-net
+
+  ai-service-2:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    ports:
+      - "7002:7002"
+    environment:
+      - PORT=7002
+    networks:
+      - gateway-net
+
+  ai-service-3:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    ports:
+      - "7003:7003"
+    environment:
+      - PORT=7003
+    networks:
+      - gateway-net
+
+  gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile.gateway
+    environment:
+      - PORT=9001
+      - BACKENDS=http://ai-service-1:7001,http://ai-service-2:7002,http://ai-service-3:7003
+      - REDIS_URL=redis:6379
+      - DB_URL=postgres://gateway:gatewaypass@db:5432/gatewaydb?sslmode=disable
+    networks:
+      gateway-net:
+        aliases:
+          - gateway
+    depends_on:
+      - ai-service-1
+      - ai-service-2
+      - ai-service-3
+      - redis
+      - db
+
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+      - "9002:9002"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf
+    networks:
+      - gateway-net
+    depends_on:
+      - gateway
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    networks:
+      - gateway-net
+
+  db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: gateway
+      POSTGRES_PASSWORD: gatewaypass
+      POSTGRES_DB: gatewaydb
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./db:/docker-entrypoint-initdb.d
+    networks:
+      - gateway-net
+
+  prometheus:
+    image: prom/prometheus:latest
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+    networks:
+      - gateway-net
+
+  grafana:
+    image: grafana/grafana:latest
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    networks:
+      - gateway-net
+    depends_on:
+      - prometheus
+
+networks:
+  gateway-net:
+    driver: bridge
