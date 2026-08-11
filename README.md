@@ -8,17 +8,17 @@ A high-performance, fault-tolerant distributed API Gateway built in Go. Designed
 graph TD
     Client((Client App)) -->|HTTP Requests| LB{NGINX Load Balancer}
     
-    subgraph Gateway Cluster [Gateway Cluster (Stateless)]
+    subgraph GatewayCluster [Gateway Cluster - Stateless]
         GW1(Gateway Node 1)
         GWN(Gateway Node N)
     end
     
-    subgraph Data & Control Plane [Data & Control Plane (Stateful)]
+    subgraph ControlPlane [Data & Control Plane - Stateful]
         Redis[(Redis<br/>Auth, Quota, Breaker)]
         DB[(PostgreSQL<br/>Audit Logs)]
     end
     
-    subgraph AI Backends [AI Backend Services]
+    subgraph AIBackends [AI Backend Services]
         AI1[AI Service 1]
         AI2[AI Service 2]
     end
